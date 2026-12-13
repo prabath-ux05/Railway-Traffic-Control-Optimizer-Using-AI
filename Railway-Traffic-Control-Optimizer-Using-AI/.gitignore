@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime simulation state (generated)
+runtime/
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.next-dev/
+frontend/*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local sign-up accounts (only used when DATABASE_URL is not set)
+frontend/.data/
+
+# Environment files with secrets (anywhere). Example files stay tracked.
+.env
+.env.*
+!.env*.example

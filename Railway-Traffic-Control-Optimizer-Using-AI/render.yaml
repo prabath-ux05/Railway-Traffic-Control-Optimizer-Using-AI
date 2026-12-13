@@ -1,0 +1,21 @@
+# Render Blueprint for the RailSense AI backend (FastAPI).
+# In Render: New > Blueprint > pick this repository. Render reads this file.
+# The frontend goes on Vercel (see README, "Deploying online").
+services:
+  - type: web
+    name: railsense-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.4
+      # Shared secret: Render generates it. Copy the value into Vercel as BACKEND_API_KEY.
+      - key: BACKEND_API_KEY
+        generateValue: true
+      # Your Vercel address(es), comma-separated, no trailing slash. Set it after the frontend is deployed.
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
