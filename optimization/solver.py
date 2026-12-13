@@ -58,13 +58,21 @@ class CPSATScheduler(BaseScheduler):
     def __init__(
         self,
         time_limit_seconds: float = 30.0,
-        num_search_workers: int = 8,
+        num_search_workers: Optional[int] = None,
         log_search_progress: bool = False,
         objective: Optional[OptimizationObjective] = None,
         objective_mode: str = "WEIGHTED",
         time_resolution: Optional[int] = None,
     ):
         self.time_limit_seconds = time_limit_seconds
+        # CP-SAT runs this many search threads in parallel; each one keeps its own copy of the model, so memory grows
+        # with it. Default 8 (the setting used for the paper). On small servers such as Render's free plan (512 MB),
+        # set CPSAT_NUM_WORKERS=1 or 2 to stay inside the memory limit.
+        if num_search_workers is None:
+            try:
+                num_search_workers = max(1, int(os.environ.get("CPSAT_NUM_WORKERS", "8")))
+            except ValueError:
+                num_search_workers = 8
         self.num_search_workers = num_search_workers
         self.log_search_progress = log_search_progress
         self.objective = objective or OptimizationObjective()

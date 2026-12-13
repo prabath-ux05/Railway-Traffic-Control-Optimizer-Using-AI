@@ -2,10 +2,8 @@ import type { NextConfig } from "next";
 import path from "path";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-// Where the FastAPI backend lives. Locally it is http://127.0.0.1:8000.
-// On Vercel, set BACKEND_URL to the Render URL (for example https://railsense-backend.onrender.com), then redeploy:
-// rewrites are fixed at build time.
-const BACKEND_URL = (process.env.BACKEND_URL || "http://127.0.0.1:8000").trim().replace(/\/+$/, "");
+// Calls to /api/v1/* are forwarded to the FastAPI backend by src/app/api/v1/[...path]/route.ts,
+// which reads BACKEND_URL and BACKEND_API_KEY when each request runs (see .env.local.example).
 
 const baseConfig: NextConfig = {
   // Pin the project root to this folder, so a package-lock.json in a parent folder (e.g. your user folder)
@@ -14,15 +12,6 @@ const baseConfig: NextConfig = {
   reactStrictMode: true,
   // Hide Next.js's development-only "N" tools badge; it is not part of the dashboard and never ships in production.
   devIndicators: false,
-  async rewrites() {
-    return [
-      {
-        // Only the FastAPI contract is proxied; /api/auth/* and /api/account/* are Next.js routes (sign-in).
-        source: "/api/v1/:path*",
-        destination: `${BACKEND_URL}/api/v1/:path*`,
-      },
-    ];
-  },
 };
 
 // The dev server keeps its files in .next-dev so a production build (`npm run build`, which some tests run)

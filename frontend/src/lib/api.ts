@@ -52,7 +52,7 @@ async function fetchJson<T>(endpoint: string, options: RequestInit = {}): Promis
   } catch (err: any) {
     if (err.name === "TypeError" && err.message?.includes("fetch")) {
       throw new Error(
-        `Unable to reach Railway Backend API at ${API_BASE_URL}. Ensure FastAPI is running on port 8000.`
+        "Unable to reach the railway backend. Online, it may still be waking up: wait a minute and retry. On your computer, ensure FastAPI is running on port 8000."
       );
     }
     throw err;

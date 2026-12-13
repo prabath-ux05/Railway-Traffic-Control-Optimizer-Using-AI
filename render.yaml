@@ -13,6 +13,10 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.4
+      # One CP-SAT search thread keeps a solve under ~330 MB; the default 8 threads peak above 1 GB and
+      # get the service killed on the free plan's 512 MB. Results are the same, just slightly slower.
+      - key: CPSAT_NUM_WORKERS
+        value: "1"
       # Shared secret: Render generates it. Copy the value into Vercel as BACKEND_API_KEY.
       - key: BACKEND_API_KEY
         generateValue: true

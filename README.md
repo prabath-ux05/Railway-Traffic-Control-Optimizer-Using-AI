@@ -249,9 +249,11 @@ flowchart LR
 
 1. Push this project to GitHub.
 2. In Render, choose **New → Blueprint** and pick the repository. Render reads [`render.yaml`](render.yaml) and creates `railsense-backend`.
-   *(Or create a **Web Service** by hand: Runtime Python, Build `pip install -r requirements.txt`, Start `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`, Health check `/api/v1/health`, env `PYTHON_VERSION=3.13.4`, `BACKEND_API_KEY=<a long random string>`.)*
+   *(Or create a **Web Service** by hand: Runtime Python, Build `pip install -r requirements.txt`, Start `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT`, Health check `/api/v1/health`, env `PYTHON_VERSION=3.13.4`, `CPSAT_NUM_WORKERS=1` and `BACKEND_API_KEY=<a long random string>`.)*
 3. When it is live, open `https://<your-backend>.onrender.com/api/v1/health` and check it says `healthy`.
 4. Open the service's Environment tab and copy the value of `BACKEND_API_KEY` (Render generated it). You need it in Step 3.
+
+> **Memory:** the free plan has 512 MB. With the default 8 CP-SAT threads a solve peaks above 1 GB and Render restarts the service, which shows up in the dashboard as "backend isn't reachable". `CPSAT_NUM_WORKERS=1` keeps it near 330 MB with identical results.
 
 > The free Render plan sleeps after about 15 minutes without traffic. The first request after that takes up to a minute. Open the health URL once before a demo to wake it.
 
@@ -277,12 +279,13 @@ flowchart LR
 | `GOOGLE_CLIENT_SECRET` | from Google Cloud Console | optional |
 
 3. Deploy. If you change `BACKEND_URL` or `BACKEND_API_KEY` later, redeploy so the new value is used.
+4. Check the connection: open `https://<your-app>.vercel.app/api/v1/health`. It should show the backend's healthy JSON. If not, the JSON `detail` says why (wrong `BACKEND_URL`, backend asleep, and so on).
 
 ### Step 4: Connect the two
 
 In Render, set `CORS_ALLOWED_ORIGINS` to your Vercel address, e.g. `https://<your-app>.vercel.app` (comma-separate several). Requests go through Vercel's proxy, so this is a safety setting rather than something the dashboard needs.
 
-How the backend is protected: with `BACKEND_API_KEY` set, `POST`/`PUT`/`PATCH`/`DELETE` requests under `/api/v1` must include the `X-Backend-Key` header. The Vercel side adds it server-side in `frontend/src/middleware.ts` so the key never reaches the browser. `GET` requests, the health check and `/docs` stay open, and locally you leave `BACKEND_API_KEY` unset.
+How the backend is protected: with `BACKEND_API_KEY` set, `POST`/`PUT`/`PATCH`/`DELETE` requests under `/api/v1` must include the `X-Backend-Key` header. The dashboard's server-side proxy (`frontend/src/app/api/v1/[...path]/route.ts`) adds the header so the key never reaches the browser. `GET` requests, the health check and `/docs` stay open, and locally you leave `BACKEND_API_KEY` unset.
 
 ### Step 5 (optional, any time later): Google sign-in
 
@@ -293,12 +296,13 @@ In Google Cloud Console, add `https://<your-app>.vercel.app` as an authorised Ja
 | Where | Name | Default | Purpose |
 |:--|:--|:--|:--|
 | Backend | `BACKEND_API_KEY` | none (open) | Shared secret for `POST`/`PUT`/`PATCH`/`DELETE` |
+| Backend | `CPSAT_NUM_WORKERS` | `8` | CP-SAT search threads. Use `1` on 512 MB servers |
 | Backend | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Allowed browser origins |
 | Backend | `PYTHON_VERSION` (Render only) | none | Python version Render installs |
 | Backend | `RAILWAY_RUNTIME_DIR` | `<project root>/runtime` | Folder for live simulation state |
 | Backend | `ENABLE_PLATFORM_CONFLICTS` | `0` | Adds platform conflicts to the solver (off to match the paper) |
 | Backend | `DATASET_SNAPSHOT_DATE` | none | Date label in dataset provenance |
-| Frontend | `BACKEND_URL` | `http://127.0.0.1:8000` | Where `/api/v1/*` is forwarded |
+| Frontend | `BACKEND_URL` | `http://127.0.0.1:8000` | Where the dashboard's `/api/v1/*` proxy forwards to (read at request time) |
 | Frontend | `BACKEND_API_KEY` | none | Sent to the backend as `X-Backend-Key`, server-side only |
 | Frontend | `NEXTAUTH_SECRET` / `NEXTAUTH_URL` | none | Sign-in sessions |
 | Frontend | `DATABASE_URL` | none (uses local file) | Postgres for accounts |

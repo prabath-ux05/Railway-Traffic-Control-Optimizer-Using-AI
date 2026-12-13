@@ -114,7 +114,7 @@ export class ApiError extends Error {
   }
 }
 
-const UNREACHABLE = "The railway backend isn't reachable. Start it on port 8000, then retry.";
+const UNREACHABLE = "The railway backend isn't reachable. Online, it may still be waking up (about a minute on Render's free plan): wait and retry. On your computer, start it on port 8000.";
 
 async function backendUp(): Promise<boolean> {
   try {

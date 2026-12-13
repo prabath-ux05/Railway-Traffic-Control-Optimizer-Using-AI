@@ -80,7 +80,7 @@ app.add_middleware(
 
 # Optional shared-secret protection for requests that change state or run the solver.
 # When BACKEND_API_KEY is set (e.g. on Render), every POST/PUT/PATCH/DELETE under /api/v1 must carry the header
-# X-Backend-Key with the same value. The Next.js frontend adds it server-side (frontend/src/middleware.ts), so the
+# X-Backend-Key with the same value. The Next.js frontend adds it server-side (frontend/src/app/api/v1/[...path]/route.ts), so the
 # browser never sees the key. Reads (GET), the health check and the docs stay open. When the variable is unset
 # (running on your own computer), nothing changes.
 BACKEND_API_KEY = os.environ.get("BACKEND_API_KEY", "").strip()
