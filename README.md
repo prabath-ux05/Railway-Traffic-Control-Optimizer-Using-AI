@@ -296,6 +296,7 @@ In Google Cloud Console, add `https://<your-app>.vercel.app` as an authorised Ja
 | Where | Name | Default | Purpose |
 |:--|:--|:--|:--|
 | Backend | `BACKEND_API_KEY` | none (open) | Shared secret for `POST`/`PUT`/`PATCH`/`DELETE` |
+| Backend | `OPTIMIZE_CACHE_SIZE` | `8` | How many recent `/optimize` answers to keep in memory (`0` turns the cache off) |
 | Backend | `CPSAT_NUM_WORKERS` | `8` | CP-SAT search threads. Use `1` on 512 MB servers |
 | Backend | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Allowed browser origins |
 | Backend | `PYTHON_VERSION` (Render only) | none | Python version Render installs |

@@ -11,13 +11,15 @@ Exposes controller-facing endpoints:
 - POST /api/v1/what-if      - End-to-end What-If disruption evaluation and decision support directives
 """
 
+import json
 import os
+import threading
 import time
-from collections import defaultdict
+from collections import OrderedDict, defaultdict
 from typing import Any, Dict, List, Optional, Set
 
 from fastapi import APIRouter, Header, HTTPException, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 
 from simulation.clock import SimulationClock, minutes_to_time_str, time_to_minutes
 from simulation.conflicts import ConflictDetector
@@ -621,13 +623,38 @@ def run_simulation(req: SimulateRequest) -> SimulateResponse:
 # 4. CP-SAT Mathematical Optimization Endpoint
 # ---------------------------------------------------------------------------
 
+# The same /optimize request always gives the same answer (the network data is read-only), and the Optimizer and
+# Export pages ask for the same shift. Keep the last few answers as ready-made JSON so repeats return at once.
+_OPTIMIZE_CACHE: "OrderedDict[str, bytes]" = OrderedDict()
+_OPTIMIZE_CACHE_LOCK = threading.Lock()
+_OPTIMIZE_CACHE_SIZE = max(0, int(os.environ.get("OPTIMIZE_CACHE_SIZE", "8") or 0))
+
+
 @router.post(
     "/optimize",
     response_model=OptimizeResponse,
     summary="Compute CP-SAT Optimal Railway Timetable Schedule",
     description="Optimizes train ordering, dwells, and platform assignments to eliminate headway and junction bottlenecks while minimizing total delay.",
 )
-def run_optimization(req: OptimizeRequest) -> OptimizeResponse:
+def run_optimization(req: OptimizeRequest) -> Response:
+    # Empty values mean the same as missing ones (the Optimizer page sends departure_delays={}, Export leaves it out).
+    key = json.dumps({k: v for k, v in req.model_dump(mode="json").items() if v not in (None, {}, [])}, sort_keys=True)
+    with _OPTIMIZE_CACHE_LOCK:
+        cached = _OPTIMIZE_CACHE.get(key)
+        if cached is not None:
+            _OPTIMIZE_CACHE.move_to_end(key)
+    if cached is not None:
+        return Response(content=cached, media_type="application/json", headers={"X-Cache": "HIT"})
+    body = _run_optimization(req).model_dump_json().encode("utf-8")
+    if _OPTIMIZE_CACHE_SIZE:
+        with _OPTIMIZE_CACHE_LOCK:
+            _OPTIMIZE_CACHE[key] = body
+            while len(_OPTIMIZE_CACHE) > _OPTIMIZE_CACHE_SIZE:
+                _OPTIMIZE_CACHE.popitem(last=False)
+    return Response(content=body, media_type="application/json", headers={"X-Cache": "MISS"})
+
+
+def _run_optimization(req: OptimizeRequest) -> OptimizeResponse:
     net = get_network()
     runner = get_scenario_runner()
 

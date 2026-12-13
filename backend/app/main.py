@@ -39,6 +39,7 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from backend.app.api import router as api_router
 from backend.app.runtime_engine import get_live_engine
@@ -69,6 +70,9 @@ app = FastAPI(
 # Note: allow_credentials is intentionally omitted/False as no cookies or session credentials are used.
 cors_origins_env = os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
 allowed_origins = [origin.strip() for origin in cors_origins_env.split(",") if origin.strip()]
+
+# Compress larger JSON replies (an /optimize answer is about 2 MB, about 110 KB gzipped).
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 app.add_middleware(
     CORSMiddleware,
