@@ -5,6 +5,8 @@
 ### AI-Assisted Railway Traffic Optimization & Real-Time Decision Support
 #### Digital Twin Simulation + Constraint-Based Scheduling for Southern Railway's Chennai Division
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Dashboard-8b5cf6?style=for-the-badge&logo=vercel&logoColor=white)](https://railway-traffic-control-optimizer-u.vercel.app)
+[![API Docs](https://img.shields.io/badge/API-Swagger%20Docs-46e3b7?style=for-the-badge&logo=render&logoColor=white)](https://railsense-backend-0skn.onrender.com/docs)
 [![CICT 2026](https://img.shields.io/badge/Paper-CICT%202026%20Accepted-2563eb?style=for-the-badge&logo=googlescholar&logoColor=white)](docs/PAPER_ALIGNMENT.md)
 [![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -15,11 +17,25 @@
 **See every train as it runs, catch clashes before they become delays, and get clear, explained suggestions for a smoother timetable.**
 **The controller stays in charge: nothing changes until a human approves it.**
 
-[Features](#-key-features) · [Screenshots](#%EF%B8%8F-screenshots) · [Architecture](#%EF%B8%8F-architecture) · [Results](#-research-results-cict-2026) · [Quick start](#-quick-start) · [Deploy](#%EF%B8%8F-deploying-online-render--vercel--supabase) · [API](#-api-reference) · [Tests](#-testing--reproducing-the-paper)
+[Live demo](#-live-demo) · [Features](#-key-features) · [Screenshots](#%EF%B8%8F-screenshots) · [Architecture](#%EF%B8%8F-architecture) · [Results](#-research-results-cict-2026) · [Quick start](#-quick-start) · [Deploy](#%EF%B8%8F-deploying-online-render--vercel--supabase) · [API](#-api-reference) · [Tests](#-testing--reproducing-the-paper)
 
 <img src="docs/screenshots/network.png" alt="RailSense AI live network view" width="100%">
 
 </div>
+
+---
+
+## 🌐 Live Demo
+
+| | Link |
+|:--|:--|
+| 🖥️ **Dashboard** | **<https://railway-traffic-control-optimizer-u.vercel.app>** |
+| 📘 **API docs (Swagger)** | <https://railsense-backend-0skn.onrender.com/docs> |
+| 💓 **Health check** | <https://railsense-backend-0skn.onrender.com/api/v1/health> |
+
+> ⏳ The backend runs on Render's free plan, which sleeps after about 15 minutes without visitors. If the dashboard says the backend isn't reachable, open the health check link, wait up to a minute for it to show `"status": "healthy"`, then reload the dashboard.
+
+Hosted on **Vercel** (Next.js frontend), **Render** (FastAPI + CP-SAT backend) and **Supabase** (Postgres for sign-up accounts). Sign-in is optional: you can use every page as a guest.
 
 ---
 
@@ -230,6 +246,8 @@ The frontend forwards every `/api/v1/*` call to the backend on port 8000, so sta
 ---
 
 ## ☁️ Deploying Online (Render + Vercel + Supabase)
+
+This is how the [live demo](#-live-demo) is deployed. To deploy your own copy, follow the steps below and replace `<your-backend>` and `<your-app>` with your own Render and Vercel names.
 
 ```mermaid
 flowchart LR
